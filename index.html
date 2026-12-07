@@ -32,6 +32,7 @@ button,input,textarea{font:inherit;color:inherit}
 .heroWrap{position:relative;width:min(440px,86%);margin:34px 0 30px}
 .hero{width:100%}
 .time{display:flex;align-items:center;gap:7px;margin:14px 0 0;font-size:14px;color:var(--soft)}
+@media(max-width:600px){.home .slide{text-align:center}.home .heroWrap{margin-inline:auto}.home .slide>.hint{margin-inline:auto}.home .act,.home .time{justify-content:center}}
 .home .in-up h1{animation:rise .7s 1.1s cubic-bezier(.16,1,.3,1) both}
 .home .in-up>.hint{animation:rise .7s 1.35s cubic-bezier(.16,1,.3,1) both}
 .home .in-up .act{animation:rise .7s 1.6s cubic-bezier(.16,1,.3,1) both}
@@ -92,6 +93,9 @@ textarea.line{resize:none;min-height:46px;overflow:hidden}
 .price span{font-size:clamp(20px,3vw,26px);color:var(--soft)}
 .extra{margin-top:14px;max-width:460px}
 .extra .line{font-size:18px}
+.ppl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px 18px;max-width:560px;margin-top:20px;animation:rise .4s cubic-bezier(.16,1,.3,1) both}
+.ppl .ph{font-size:13px;color:var(--soft);font-weight:500}
+.ppl .line{font-size:17px;padding:8px 2px}
 .scale{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;max-width:620px}
 .scale .opt{justify-content:center;padding:0;min-height:56px;font-weight:600;font-size:18px}
 .ends{display:flex;justify-content:space-between;max-width:620px;margin-top:10px;font-size:14px;color:var(--soft)}
@@ -140,7 +144,7 @@ const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwI8rI2z781CCZRVCG4UlF
 
 const Q=[
 {s:"Before you opened it",k:"vibe",t:"many",max:3,cols:2,q:"Which words best describe your first look at the box?",h:"Pick up to three.",o:["Charming","Premium","Earthy","Handmade","Playful","Elegant","Simple","Plain","Confusing",{t:"Something else",x:"Your word"}]},
-{s:"Before you opened it",k:"brand",t:"long",q:"What did you think of The Micro Affair branding on the top of the box?",h:"The name, the look, what it told you about us."},
+{s:"Before you opened it",k:"brand",t:"long",q:"What did you think of The Micro Affair branding on the top of the box?",ph:"The name, the look, what it told you about us…"},
 {s:"Before you opened it",k:"condition",t:"one",q:"How did the box and everything inside arrive?",o:["Perfect","Small dents or scuffs",{t:"Something was damaged",x:"What was damaged, and how badly?"}]},
 {s:"Opening the box",k:"paintNotice",t:"one",q:"Did you notice the miniature paintings on the inside flap?",o:["Yes, right away","Yes, but only later","No, I missed them"]},
 {s:"Opening the box",k:"paintFeel",t:"long",q:"How did the paintings make you feel?",if:()=>A.paintNotice?.v!==2},
@@ -148,11 +152,11 @@ const Q=[
 {s:"The instruction booklet",k:"bookClear",t:"scale",q:"How clear were the instructions?",n:[1,5],e:["Very confusing","Very clear"]},
 {s:"Overall",k:"overall",t:"scale",q:"How would you rate your first impression overall?",n:[1,5],e:["Disappointing","Delightful"]},
 {s:"Overall",k:"standout",t:"many",none:5,q:"Did anything stand out to you while unboxing?",h:"Pick any that did.",o:["The branding on the box","The miniature paintings","The coir tray and container","The instruction booklet","The feeling of opening it","Nothing really stood out",{t:"Something else",x:"What was it?"}]},
-{s:"Overall",k:"change",t:"long",q:"If you could change one thing about the box or what's inside, what would it be?"},
+{s:"Overall",k:"change",t:"long",q:"If you could change one thing about the box or what's inside, what would it be?",ph:"e.g. a bigger tray, clearer steps, a different colour…"},
 {s:"Overall",k:"gift",t:"one",q:"Would you give this box as a gift?",o:[{t:"Yes",x:"What makes it a good gift?"},"Maybe",{t:"No",x:"Why not?"}]},
 {s:"Overall",k:"price",t:"price",q:"If you saw this in a shop or online, what price would you expect it to be?"},
 {s:"Overall",k:"whoLoves",t:"long",q:"What kind of person in your life would love something like this?",h:"A friend who cooks, a relative with a balcony garden, a colleague on a health kick…"},
-{s:"Overall",k:"contact",t:"one",q:"Would any of them be happy for us to get in touch?",h:"Only share someone's details if they're okay with it.",o:[{t:"Yes",x:"Their name, and phone number or Instagram"},"Maybe, let me ask them first","No"]},
+{s:"Overall",k:"contact",t:"one",q:"Would any of them be happy for us to get in touch?",h:"Only share someone's details if they're okay with it.",o:[{t:"Yes",table:true},"Maybe, let me ask them first","No"]},
 {s:"One last thing",k:"name",t:"text",q:"What's your name?",h:"So we know who to thank."}
 ];
 const vis=()=>Q.map((q,k)=>k).filter(k=>!Q[k].if||Q[k].if());
@@ -186,18 +190,19 @@ const xOf=(q,a)=>{if(!q.o||!a)return null;const s=q.t==="many"?(a.v||[]):(a.v==n
 function header(q,n){return `<p class="sec">${esc(q.s)}</p><div class="qn"><span class="num">${n} &rarr;</span><h2 id="qh">${esc(q.q)}${q.opt?"":'<span class="req" aria-label="required"> *</span>'}</h2></div>${q.h?`<p class="hint">${esc(q.h)}</p>`:""}`}
 function okRow(txt="OK"){return `<div class="act"><button class="ok" data-go>${txt} &#10003;</button><span class="press">press <b>Enter &crarr;</b></span></div>`}
 
+function people(a){const p=a?.p||[];return `<div class="ppl" role="group" aria-label="People we can contact"><span class="ph">Name</span><span class="ph">Phone, email or Instagram</span>${[0,1,2].map(r=>`<input class="line" ${r?"":'id="x"'} data-pn="${r}" type="text" autocomplete="off" placeholder="Name" value="${esc(p[r]?.[0]||"")}" aria-label="Person ${r+1} name"><input class="line" data-pc="${r}" type="text" autocomplete="off" placeholder="Phone, email or @handle" value="${esc(p[r]?.[1]||"")}" aria-label="Person ${r+1} phone, email or Instagram">`).join("")}</div>`}
 function body(q){
   const a=A[q.k];
   if(q.t==="text")return `<input class="line" id="f" type="text" autocomplete="name" placeholder="Type your answer here…" value="${esc(a||"")}" aria-labelledby="qh">`;
   if(q.t==="date")return `<input class="line" id="f" type="date" value="${esc(a||"")}" aria-labelledby="qh" style="max-width:280px">`;
-  if(q.t==="long")return `<textarea class="line" id="f" rows="1" placeholder="Type your answer here…" aria-labelledby="qh">${esc(a||"")}</textarea><p class="note">Shift + Enter for a new line</p>`;
+  if(q.t==="long")return `<textarea class="line" id="f" rows="1" placeholder="${esc(q.ph||"Type your answer here…")}" aria-labelledby="qh">${esc(a||"")}</textarea><p class="note">Shift + Enter for a new line</p>`;
   if(q.t==="price")return `<div class="price"><span>&#8377;</span><input class="line" id="f" type="text" inputmode="numeric" placeholder="e.g. 799" value="${esc(a||"")}" aria-labelledby="qh"></div>`;
   if(q.t==="words"){const w=a||["","",""];return `<div class="words">${w.map((v,k)=>`<input class="line" data-w="${k}" ${k?"":'id="f"'} type="text" placeholder="Word ${k+1}" value="${esc(v)}" aria-label="Word ${k+1}">`).join("")}</div>`}
   if(q.t==="scale"){const [lo,hi]=q.n,ns=[];for(let v=lo;v<=hi;v++)ns.push(v);return `<div class="scale ${ns.length>6?"eleven":""}" style="--n:${ns.length}" role="group" aria-labelledby="qh">${ns.map(v=>`<button class="opt" data-s="${v}" style="--d:${v-lo}" aria-pressed="${a===v}">${v}</button>`).join("")}</div><div class="ends"><span>${esc(q.e[0])}</span><span>${esc(q.e[1])}</span></div>`}
   const sel=q.t==="many"?(a?.v||[]):(a?.v??null);
   const on=k=>q.t==="many"?sel.includes(k):sel===k;
   const xo=xOf(q,a);
-  return `<div class="opts${q.cols?" two":""}" role="group" aria-labelledby="qh">${q.o.map((o,k)=>`<button class="opt" data-o="${k}" style="--d:${k}" aria-pressed="${on(k)}"><span class="key">${L[k]}</span><span>${esc(label(o))}</span><span class="tick">&#10003;</span></button>`).join("")}</div>${xo?`<div class="extra"><input class="line" id="x" type="text" placeholder="${esc(xo.x)}…" value="${esc(a?.x||"")}" aria-label="${esc(xo.x)}"></div>`:""}`;
+  return `<div class="opts${q.cols?" two":""}" role="group" aria-labelledby="qh">${q.o.map((o,k)=>`<button class="opt" data-o="${k}" style="--d:${k}" aria-pressed="${on(k)}"><span class="key">${L[k]}</span><span>${esc(label(o))}</span><span class="tick">&#10003;</span></button>`).join("")}</div>${xo&&xo.table?people(a):""}${xo&&!xo.table?`<div class="extra"><input class="line" id="x" type="text" placeholder="${esc(xo.x)}…" value="${esc(a?.x||"")}" aria-label="${esc(xo.x)}"></div>`:""}`;
 }
 
 function render({dir="up",still=false,focus=true}={}){
@@ -209,7 +214,7 @@ function render({dir="up",still=false,focus=true}={}){
   prevB.disabled=i<0;nextB.disabled=i>=Q.length||sent;
   if(i<0){
     const back=Object.keys(A).length>0;
-    stage.innerHTML=`${sproutLogo()}<h1>You're our very first unboxer.</h1><p class="hint" style="font-size:18px;max-width:560px">Tell us honestly what you thought of the box.</p>${okRow(back?"Continue where I left off":"Let's start")}<p class="time"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Takes about 4 minutes · ${v.length} questions</p>`;
+    stage.innerHTML=`${sproutLogo()}<h1>You're our very first unboxer.</h1><p class="hint" style="font-size:18px;max-width:560px">We’d love to know what you thought.</p>${okRow(back?"Continue where I left off":"Let's start")}<p class="time"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Takes about 4 minutes · ${v.length} questions</p>`;
     return;
   }
   if(i>=Q.length){renderEnd();return}
@@ -225,7 +230,9 @@ function fmt(q,a){
   if(a==null||a==="")return "";
   if(q.t==="scale")return a;
   if(q.t==="price")return "₹"+a;
-  if(q.t==="one")return a.v==null?"":label(q.o[a.v])+(a.x?" — "+a.x:"");
+  if(q.t==="one"){if(a.v==null)return "";const o=q.o[a.v];
+    if(o.table)return label(o)+" — "+(a.p||[]).filter(r=>r[0]||r[1]).map(r=>r[0]+" ("+r[1]+")").join("; ");
+    return label(o)+(a.x?" — "+a.x:"")}
   if(q.t==="many")return (a.v||[]).map(v=>label(q.o[v])).join(", ")+(a.x?" — "+a.x:"");
   return String(a);
 }
@@ -275,7 +282,9 @@ function check(q){
   if(q.t==="scale")return a==null?"Please choose a number":null;
   if(q.t==="one"&&(a?.v==null))return "Please choose an answer";
   if(q.t==="many"&&!(a?.v||[]).length)return "Please choose at least one";
-  if(xOf(q,a)&&!a.x)return "Please add a few words";
+  const xo=xOf(q,a);
+  if(xo&&xo.table){const f=(a.p||[]).filter(r=>r[0]||r[1]);if(!f.length)return "Please add at least one person";if(f.some(r=>!r[0]||!r[1]))return "Please add both a name and a contact for each person";return null}
+  if(xo&&!a.x)return "Please add a few words";
   return null;
 }
 function showErr(msg){
@@ -303,7 +312,9 @@ function collect(){
   const q=Q[i];
   if(["text","date","long","price"].includes(q.t)){const f=stage.querySelector("#f");if(f){A[q.k]=f.value.trim();}}
   if(q.t==="words")A[q.k]=[...stage.querySelectorAll("[data-w]")].map(e=>e.value.trim());
-  const x=stage.querySelector("#x");if(x&&A[q.k])A[q.k].x=x.value.trim();
+  const pn=stage.querySelectorAll("[data-pn]");
+  if(pn.length&&A[q.k])A[q.k].p=[...pn].map(n=>[n.value.trim(),stage.querySelector(`[data-pc="${n.dataset.pn}"]`).value.trim()]);
+  else{const x=stage.querySelector("#x");if(x&&A[q.k])A[q.k].x=x.value.trim();}
   save();
 }
 
@@ -318,7 +329,7 @@ function pick(k){
   clearTimeout(timer);
   const x=stage.querySelector("#x"),before=xOf(q,A[q.k]);
   let on=true;
-  if(q.t==="one"){A[q.k]={v:k,x:x?x.value:(A[q.k]?.x||"")}}
+  if(q.t==="one"){A[q.k]={v:k,x:x&&!x.dataset.pn?x.value:(A[q.k]?.x||""),p:A[q.k]?.p}}
   else{let cur=A[q.k]?.v||[];on=!cur.includes(k);
     if(on&&q.none!=null)cur=k===q.none?[]:cur.filter(n=>n!==q.none);
     if(on&&q.max&&cur.length>=q.max){showErr(`Pick up to ${q.max}. Untick one first.`);return}
